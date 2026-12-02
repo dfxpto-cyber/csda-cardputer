@@ -1,0 +1,70 @@
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=10240
+
+# Consola na USB nativa do ESP32-S3 (USB-C do Cardputer)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# microSD: nomes longos e acentuados
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+CONFIG_FATFS_API_ENCODING_UTF_8=y
+CONFIG_FATFS_CODEPAGE_850=y
+
+# Mais RAM para a heap: funções do FreeRTOS, da heap e dos ring buffers
+# correm da flash (com cache); as que têm de estar em IRAM ficam lá.
+CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
+CONFIG_RINGBUF_PLACE_FUNCTIONS_INTO_FLASH=y
+CONFIG_HEAP_PLACE_FUNCTION_INTO_FLASH=y
+
+# Bluetooth: NimBLE (o mais leve), só periférico, para o Comando (teclado e
+# comando por Bluetooth, HID). Os Beacons privados mandam os comandos HCI
+# directamente ao controlador (beacon_adv.c), com o NimBLE parado.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_CTRL_MODE_EFF=1
+CONFIG_BT_CTRL_BLE_MAX_ACT=2
+CONFIG_BT_CTRL_HCI_MODE_VHCI=y
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_MAX_BONDS=6
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+CONFIG_BT_NIMBLE_SM_SC=y
+CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL=y
+CONFIG_BT_NIMBLE_LOG_LEVEL_WARNING=y
+# o NimBLE só ocupa memória enquanto o Bluetooth está ligado
+CONFIG_BT_NIMBLE_STATIC_TO_DYNAMIC=y
+
+# Wi-Fi só para a Transferência (partilha do cartão): sem código do Wi-Fi e
+# do lwIP na RAM interna, para não tirar memória à voz.
+CONFIG_ESP_WIFI_IRAM_OPT=n
+CONFIG_ESP_WIFI_RX_IRAM_OPT=n
+CONFIG_LWIP_IRAM_OPTIMIZATION=n
+# O Wi-Fi e o Bluetooth nunca estão ligados ao mesmo tempo: sem coexistência.
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=n
+# Código do controlador BLE na flash (poupa ~16 KB de RAM interna). A emissão
+# de beacons não escreve na flash; o Comando só escreve (a ligação guardada)
+# ao emparelhar.
+CONFIG_BT_CTRL_RUN_IN_FLASH_ONLY=y
+# Sectores de 512 bytes: cada ficheiro aberto gasta 512 bytes de cache em vez
+# de 4 KB (a conversão dos documentos abre três ou quatro ao mesmo tempo)
+CONFIG_FATFS_SECTOR_512=y
+CONFIG_WL_SECTOR_SIZE_512=y
+
+# Pen USB (Ficheiros): o cartão aparece no computador como uma pen (TinyUSB,
+# classe Mass Storage). Componente esp_tinyusb copiado para components/, para
+# compilar sem o gestor de componentes. Buffer de 2 KB: menos pedidos ao cartão sem gastar muita RAM.
+CONFIG_TINYUSB_MSC_ENABLED=y
+CONFIG_TINYUSB_MSC_BUFSIZE=4096
+CONFIG_TINYUSB_DESC_MANUFACTURER_STRING="CSDA"
+CONFIG_TINYUSB_DESC_PRODUCT_STRING="Cardputer CSDA"
+CONFIG_TINYUSB_DESC_MSC_STRING="Cartao CSDA"

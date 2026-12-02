@@ -1,0 +1,1 @@
+Copiado de github.com/espressif/esp-usb (device/esp_tinyusb 3.0.1, TinyUSB espressif ab2826e) para compilar sem o gestor de componentes.
